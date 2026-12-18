@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="Controle financeiro pessoal privado, com dados criptografados localmente.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Finance">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>My Finance</title>
+</head>
+<body>
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-mark">M</div>
+      <p class="eyebrow">CONTROLE FINANCEIRO PESSOAL</p>
+      <h1>My Finance</h1>
+      <p id="lock-description" class="muted">Seus dados ficam criptografados neste dispositivo.</p>
+      <form id="unlock-form" class="stack">
+        <label for="passphrase" id="passphrase-label">Senha de acesso</label>
+        <input id="passphrase" type="password" autocomplete="current-password" minlength="12" placeholder="Use pelo menos 12 caracteres" required>
+        <p id="confirm-wrap" class="hidden">
+          <label for="passphrase-confirm">Confirme sua senha</label>
+          <input id="passphrase-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Digite novamente">
+        </p>
+        <button id="unlock-button" class="button primary" type="submit">Desbloquear</button>
+        <p id="lock-error" class="error" role="alert"></p>
+      </form>
+      <p class="security-note"><span aria-hidden="true">●</span> Criptografia local AES-GCM · Nenhuma conta bancária conectada</p>
+    </div>
+  </div>
+
+  <main id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark small">M</div><div><strong>My Finance</strong><span>Seu dinheiro, sob seu controle</span></div></div>
+      <button id="lock-now" class="icon-button" type="button" aria-label="Bloquear aplicativo" title="Bloquear">⌑</button>
+    </header>
+
+    <section id="view-dashboard" class="view active">
+      <div class="page-heading"><div><p class="eyebrow">VISÃO GERAL</p><h1>Seu mês</h1></div><input id="dashboard-month" class="month-input" type="month" aria-label="Mês do resumo"></div>
+      <article class="balance-card">
+        <div class="card-top"><span>Resultado do mês</span><span class="live-dot">● Dados locais</span></div>
+        <div id="month-result" class="balance-value">R$ 0,00</div>
+        <div class="balance-foot"><span>Receitas <b id="month-income">R$ 0,00</b></span><span>Despesas <b id="month-expense">R$ 0,00</b></span></div>
+      </article>
+      <div class="section-title"><h2>Resumo por categoria</h2><span id="category-period" class="muted small-text"></span></div>
+      <div id="category-summary" class="panel empty-state">Ainda não há movimentações neste mês. Registre uma receita ou despesa para começar.</div>
+      <div class="section-title"><h2>Últimas movimentações</h2><button class="text-button" data-go="transactions">Ver todas</button></div>
+      <div id="recent-transactions" class="transaction-list panel empty-state">Suas movimentações aparecerão aqui.</div>
+      <div class="privacy-banner"><span class="privacy-icon">◆</span><div><strong>Privacidade em primeiro lugar</strong><p>Os registros são criptografados antes de serem salvos neste navegador. Eles não são enviados ao GitHub.</p></div></div>
+    </section>
+
+    <section id="view-transactions" class="view">
+      <div class="page-heading"><div><p class="eyebrow">SEU HISTÓRICO</p><h1>Movimentações</h1></div><button id="add-transaction-top" class="button primary compact" type="button">＋ Nova</button></div>
+      <div class="filter-row"><input id="transaction-search" type="search" placeholder="Buscar descrição..." aria-label="Buscar movimentação"><select id="transaction-filter" aria-label="Filtrar movimentações"><option value="all">Todas</option><option value="income">Receitas</option><option value="expense">Despesas</option></select></div>
+      <div id="all-transactions" class="transaction-list panel empty-state">Nenhuma movimentação cadastrada.</div>
+    </section>
+
+    <section id="view-budget" class="view">
+      <div class="page-heading"><div><p class="eyebrow">PLANEJAMENTO</p><h1>Orçamento</h1></div><input id="budget-month" class="month-input" type="month" aria-label="Mês do orçamento"></div>
+      <p class="muted intro">Defina limites mensais para acompanhar quanto já gastou em cada categoria.</p>
+      <form id="budget-form" class="panel stack">
+        <div class="form-grid"><div><label for="budget-category">Categoria</label><select id="budget-category"></select></div><div><label for="budget-amount">Limite mensal (R$)</label><input id="budget-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex.: 500,00" required></div></div>
+        <button class="button secondary" type="submit">Salvar limite</button>
+      </form>
+      <div id="budget-list" class="budget-list"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="page-heading"><div><p class="eyebrow">CONTROLE E PRIVACIDADE</p><h1>Configurações</h1></div></div>
+      <article class="panel settings-card"><div><h2>Backup criptografado</h2><p>Exporte uma cópia protegida dos seus dados ou restaure um backup anterior. Guarde o arquivo em local privado.</p></div><div class="button-row"><button id="export-backup" class="button secondary" type="button">Exportar backup</button><button id="import-backup-button" class="button secondary" type="button">Importar backup</button><input id="import-backup" class="hidden" type="file" accept=".myfinance,application/json"></div></article>
+      <article class="panel settings-card"><div><h2>Exportar movimentações</h2><p>Gere um CSV para abrir em uma planilha. O arquivo contém dados financeiros em texto legível; mantenha-o protegido.</p></div><button id="export-csv" class="button secondary" type="button">Exportar CSV</button></article>
+      <article class="panel settings-card"><div><h2>Senha do aplicativo</h2><p>Para trocar a senha, exporte um backup criptografado e depois configure uma nova instalação com a nova senha. Não há recuperação de senha.</p></div><button id="lock-settings" class="button secondary" type="button">Bloquear agora</button></article>
+      <article class="warning-card"><strong>Importante</strong><p>Se esquecer sua senha, não será possível recuperar os dados criptografados. O GitHub hospeda apenas os arquivos do aplicativo; não use o repositório para guardar extratos, backups ou informações pessoais.</p></article>
+      <p class="version-note">My Finance · Versão inicial · Armazenamento local</p>
+    </section>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-item selected" data-view="dashboard" type="button"><span>⌂</span><small>Início</small></button>
+      <button class="nav-item" data-view="transactions" type="button"><span>↕</span><small>Movimentos</small></button>
+      <button class="nav-item" data-view="budget" type="button"><span>◷</span><small>Orçamento</small></button>
+      <button class="nav-item" data-view="settings" type="button"><span>⚙</span><small>Ajustes</small></button>
+    </nav>
+  </main>
+
+  <dialog id="transaction-dialog" class="modal">
+    <form id="transaction-form" class="modal-content">
+      <div class="modal-heading"><div><p class="eyebrow">REGISTRO FINANCEIRO</p><h2 id="transaction-modal-title">Nova movimentação</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Fechar">×</button></div>
+      <input id="transaction-id" type="hidden">
+      <div class="type-switch"><label><input type="radio" name="tx-type" value="expense" checked><span>Despesa</span></label><label><input type="radio" name="tx-type" value="income"><span>Receita</span></label></div>
+      <label for="tx-description">Descrição</label><input id="tx-description" type="text" maxlength="80" placeholder="Ex.: Supermercado" required>
+      <div class="form-grid"><div><label for="tx-amount">Valor (R$)</label><input id="tx-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div><div><label for="tx-date">Data</label><input id="tx-date" type="date" required></div></div>
+      <label for="tx-category">Categoria</label><select id="tx-category" required></select>
+      <label for="tx-method">Forma de pagamento</label><select id="tx-method"><option>Pix</option><option>Débito</option><option>Crédito</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>Outro</option></select>
+      <label for="tx-note">Observação (opcional)</label><textarea id="tx-note" rows="2" maxlength="250" placeholder="Detalhes adicionais"></textarea>
+      <p id="transaction-error" class="error" role="alert"></p>
+      <div class="button-row"><button id="cancel-transaction" class="button secondary" type="button">Cancelar</button><button class="button primary" type="submit">Salvar movimentação</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
